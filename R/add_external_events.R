@@ -10,13 +10,13 @@
 #' @details
 #' The function implements two matching strategies:
 #' \itemize{
-#'   \item{\strong{Overlap matching}: Events that temporally overlap with unemployment periods}
-#'   \item{\strong{Nearest matching}: When no overlap exists, finds the nearest unemployment period}
+#'   \item \strong{Overlap matching}: Events that temporally overlap with unemployment periods
+#'   \item \strong{Nearest matching}: When no overlap exists, finds the nearest unemployment period
 #' }
 #'
 #' For each external event, the function:
 #' \itemize{
-#'   \item Creates a new column "{event_name}_attribute" with value 1 for matched periods
+#'   \item Creates a new column "\{event_name\}_attribute" with value 1 for matched periods
 #'   \item Adds distance/quality metrics in additional columns
 #'   \item Maintains all original vecshift data integrity
 #'   \item Handles multiple events per person
@@ -49,8 +49,8 @@
 #'   event_name_column, plus at least one date column specified in date_columns.
 #' @param event_matching_strategy Character. Matching strategy to use:
 #'   \itemize{
-#'     \item{\code{"overlap"}}: Match events that temporally overlap with unemployment periods
-#'     \item{\code{"nearest"}}: Find nearest unemployment period when no overlap exists
+#'     \item \code{"overlap"}: Match events that temporally overlap with unemployment periods
+#'     \item \code{"nearest"}: Find nearest unemployment period when no overlap exists
 #'   }
 #' @param create_synthetic_unemployment Logical. Whether to create synthetic
 #'   unemployment periods for persons in external_events but not in vecshift_data
@@ -77,9 +77,9 @@
 #'
 #' @return A data.table with the same structure as vecshift_data, extended with:
 #' \itemize{
-#'   \item New columns: "{event_name}_attribute" (1 for matched unemployment periods, 0 otherwise)
-#'   \item New columns: "{event_name}_distance" (days between event and unemployment period)
-#'   \item New columns: "{event_name}_match_quality" (overlap, nearest, or none)
+#'   \item New columns: "\{event_name\}_attribute" (1 for matched unemployment periods, 0 otherwise)
+#'   \item New columns: "\{event_name\}_distance" (days between event and unemployment period)
+#'   \item New columns: "\{event_name\}_match_quality" (overlap, nearest, or none)
 #'   \item Synthetic unemployment periods if create_synthetic_unemployment = TRUE
 #' }
 #' Maintains original ordering by cf and temporal sequence.

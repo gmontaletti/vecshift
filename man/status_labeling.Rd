@@ -28,11 +28,11 @@ and customizable rules for diverse business contexts.
    vecshift workflows while enabling new flexible features.
 
 **Core Functions**:
-- \\code{\\link{classify_employment_status}}: Main classification function with enhanced flexibility
-- \\code{\\link{get_default_status_rules}}: Returns default rules including flexible prior mappings
-- \\code{\\link{create_custom_status_rules}}: Creates custom rules with prior_labels support
-- \\code{\\link{analyze_status_patterns}}: Analyzes employment status patterns
-- \\code{\\link{validate_status_classifications}}: Validates classification results
+- \code{\link{classify_employment_status}}: Main classification function with enhanced flexibility
+- \code{\link{get_default_status_rules}}: Returns default rules including flexible prior mappings
+- \code{\link{create_custom_status_rules}}: Creates custom rules with prior_labels support
+- \code{\link{analyze_status_patterns}}: Analyzes employment status patterns
+- \code{\link{validate_status_classifications}}: Validates classification results
 
 **Usage Patterns**:
 - Use default rules for standard employment analysis

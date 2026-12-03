@@ -340,8 +340,8 @@ add_unemployment_periods <- function(
 #'
 #' @description
 #' This function is maintained for backward compatibility. It calls the new
-#' \\code{add_unemployment_periods()} function with \\code{add_tail = TRUE} and
-#' \\code{add_head = FALSE}.
+#' \code{add_unemployment_periods()} function with \code{add_tail = TRUE} and
+#' \code{add_head = FALSE}.
 #'
 #' @param vecshift_data A data.table output from vecshift()
 #' @param max_date Date or numeric. The end date for unemployment tails
@@ -349,7 +349,7 @@ add_unemployment_periods <- function(
 #'
 #' @return A data.table with unemployment tail periods added
 #' @export
-#' @seealso \\code{\\link{add_unemployment_periods}} for the enhanced version with head/tail options
+#' @seealso \code{\link{add_unemployment_periods}} for the enhanced version with head/tail options
 #'
 add_unemployment_tail <- function(
   vecshift_data,

@@ -18,9 +18,9 @@ A data.table with unemployment tail periods added
 }
 \description{
 This function is maintained for backward compatibility. It calls the new
-\\code{add_unemployment_periods()} function with \\code{add_tail = TRUE} and
-\\code{add_head = FALSE}.
+\code{add_unemployment_periods()} function with \code{add_tail = TRUE} and
+\code{add_head = FALSE}.
 }
 \seealso{
-\\code{\\link{add_unemployment_periods}} for the enhanced version with head/tail options
+\code{\link{add_unemployment_periods}} for the enhanced version with head/tail options
 }
