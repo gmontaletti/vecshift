@@ -1001,9 +1001,9 @@ print.employment_quality_report <- function(x, ...) {
   score_pct <- round(x$quality_score$overall_score * 100, 1)
   cat("Overall Quality Score: ", score_pct, "%\n")
   if (x$quality_score$is_production_ready) {
-    cat("✓ Data is production ready\n")
+    cat("\u2713 Data is production ready\n")
   } else {
-    cat("⚠ Data quality issues detected - review recommended\n")
+    cat("\u26A0 Data quality issues detected - review recommended\n")
   }
   cat("\n")
 
@@ -1017,7 +1017,7 @@ print.employment_quality_report <- function(x, ...) {
     }
   }
   if (all(x$missing_values == 0)) {
-    cat("  None detected ✓\n")
+    cat("  None detected \u2713\n")
   }
 
   cat("\nDuplicates:\n")
@@ -1054,7 +1054,7 @@ print.employment_quality_report <- function(x, ...) {
       x$over_id_consistency$persons_with_over_id_gaps
     ))
     if (x$over_id_consistency$total_over_id_issues == 0) {
-      cat("  ✓ over_id values are consistent\n")
+      cat("  \u2713 over_id values are consistent\n")
     }
   }
 
@@ -1079,7 +1079,7 @@ print.employment_quality_report <- function(x, ...) {
         x$duration_consistency$max_discrepancy_days
       ))
     } else {
-      cat("  ✓ All duration calculations are consistent\n")
+      cat("  \u2713 All duration calculations are consistent\n")
     }
   }
 
@@ -1127,17 +1127,17 @@ print.employment_quality_report <- function(x, ...) {
   cat("\nRecommendations:\n")
   cat("---------------\n")
   if (x$duplicates$duplicate_ids > 0) {
-    cat("• Remove or investigate duplicate contract IDs\n")
+    cat("\u2022 Remove or investigate duplicate contract IDs\n")
   }
   if (x$logical_consistency$invalid_date_ranges > 0) {
-    cat("• Fix records where end date is before start date\n")
+    cat("\u2022 Fix records where end date is before start date\n")
   }
   if (sum(x$missing_values) > 0) {
-    cat("• Address missing values in key columns\n")
+    cat("\u2022 Address missing values in key columns\n")
   }
   if (x$person_level$persons_with_overlaps > x$dimensions$n_persons * 0.5) {
     cat(
-      "• High overlap rate detected - verify this matches expected employment patterns\n"
+      "\u2022 High overlap rate detected - verify this matches expected employment patterns\n"
     )
   }
 
@@ -1147,9 +1147,9 @@ print.employment_quality_report <- function(x, ...) {
       x$over_id_consistency$total_over_id_issues > 0
   ) {
     cat(
-      "• Fix over_id consistency issues - unemployment periods should have over_id = 0\n"
+      "\u2022 Fix over_id consistency issues - unemployment periods should have over_id = 0\n"
     )
-    cat("• Employment periods should have over_id > 0\n")
+    cat("\u2022 Employment periods should have over_id > 0\n")
   }
 
   # Duration consistency recommendations
@@ -1157,11 +1157,11 @@ print.employment_quality_report <- function(x, ...) {
     !is.null(x$duration_consistency) &&
       x$duration_consistency$persons_with_mismatch > 0
   ) {
-    cat("• Fix duration calculation inconsistencies\n")
-    cat("• Verify that sum(durata) equals elapsed time for each person\n")
+    cat("\u2022 Fix duration calculation inconsistencies\n")
+    cat("\u2022 Verify that sum(durata) equals elapsed time for each person\n")
     if (x$duration_consistency$avg_discrepancy_days > 7) {
       cat(
-        "• Large duration discrepancies detected - check data processing logic\n"
+        "\u2022 Large duration discrepancies detected - check data processing logic\n"
       )
     }
   }

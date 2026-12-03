@@ -4,11 +4,6 @@
 library(testthat)
 library(data.table)
 
-# Load all package functions for testing
-if (!exists("standardize_columns")) {
-  devtools::load_all()
-}
-
 test_that("standardize_columns works with valid column mappings", {
   # Test simple column renaming
   test_data <- generate_custom_column_data("simple_rename")
