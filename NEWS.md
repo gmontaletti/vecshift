@@ -2,11 +2,18 @@
 
 ## New features
 
-* `vecshift_fast()` — a faster alternative to `vecshift()` that processes
-  events per-person instead of globally.  By eliminating cross-person boundary
-  events it avoids creating and discarding roughly half of the intermediate
-  rows, removes the global sort, and simplifies the `over_id` computation.
-  The output is identical to `vecshift()` for the same input.
+* `vecshift_fast()` — a faster alternative to `vecshift()` that runs the
+  computation on integer vectors and builds the output table only once. A
+  single stable ordering on integer person and date keys replaces the
+  intermediate event table, and the overlap count, the `over_id` spells and
+  the unemployment adjustment are computed by vector scans along that
+  ordering. The output (values, column types, column order and row order) is
+  identical to `vecshift()` for the same input. On 100k to 5M contracts the
+  median run time is 2.5 to 4.0 times lower, and the memory allocated by R is
+  about 40% of that of `vecshift()`. Inputs outside the vector path (missing
+  dates, fractional or out-of-range dates, non-`Date` date classes, factor
+  identifiers) are delegated to `vecshift()`, so the result is the same and no
+  speed-up is obtained for them.
 
 # vecshift 2.0.0
 

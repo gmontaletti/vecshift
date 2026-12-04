@@ -2,7 +2,7 @@
 % Please edit documentation in R/vecshift_fast.R
 \name{vecshift_fast}
 \alias{vecshift_fast}
-\title{Fast Event-Based Temporal Transformation (Per-Person Processing)}
+\title{Fast Event-Based Temporal Transformation}
 \usage{
 vecshift_fast(
   dt,
@@ -16,66 +16,92 @@ vecshift_fast(
 }
 \arguments{
 \item{dt}{A data.table containing employment contract records. The required
-columns are identified through the \code{person_col}, \code{start_col}, \code{end_col},
-\code{id_col}, and \code{type_col} parameters. By default the function expects the
-Italian-labor names (\code{cf}, \code{inizio}, \code{fine}, \code{id}, \code{prior}); supplying
+columns are identified through the `person_col`, `start_col`, `end_col`,
+`id_col`, and `type_col` parameters. By default the function expects the
+Italian-labor names (`cf`, `inizio`, `fine`, `id`, `prior`); supplying
 alternative names lets users adopt the package on non-Italian datasets
 without renaming columns externally.}
 
 \item{person_col}{Character. Name of the column holding the person
-identifier (e.g. fiscal code). Default: \code{"cf"}.}
+identifier (e.g. fiscal code). Default: `"cf"`.}
 
 \item{start_col}{Character. Name of the column holding the contract start
-date (Date or numeric). Default: \code{"inizio"}.}
+date (Date or numeric). Default: `"inizio"`.}
 
 \item{end_col}{Character. Name of the column holding the contract end date
-(Date or numeric). Default: \code{"fine"}.}
+(Date or numeric). Default: `"fine"`.}
 
 \item{id_col}{Character. Name of the column holding the unique contract
-identifier. Default: \code{"id"}.}
+identifier. Default: `"id"`.}
 
 \item{type_col}{Character. Name of the column holding the employment-type
-indicator. Values \verb{<= 0} are treated as part-time and positive values as
-full-time. Default: \code{"prior"}.}
+indicator. Values `<= 0` are treated as part-time and positive values as
+full-time. Default: `"prior"`.}
 
 \item{granularity}{Character. Time granularity of the input dates. The only
-value currently implemented is \code{"day"}. The values \code{"month"} and \code{"hour"}
+value currently implemented is `"day"`. The values `"month"` and `"hour"`
 are reserved for future releases and currently raise a not-implemented
 error. The parameter is included so that downstream code can adopt the
 API today without breaking when finer granularities are added.}
 }
 \value{
-A \code{vecshift_result} object (an S3 wrapper around a data.table) with
-the same columns as \code{\link[=vecshift]{vecshift()}}.
+A `vecshift_result` object (an S3 wrapper around a data.table) with
+  the same columns, types and row order as the result of [vecshift()] on the
+  same input.
 }
 \description{
-An optimised variant of \code{\link[=vecshift]{vecshift()}} that processes events per-person instead of
-globally.  By eliminating cross-person boundary events it avoids creating and
-discarding roughly half of the intermediate rows, removes the global sort, and
-simplifies the \code{over_id} computation.  The output is identical to \code{\link[=vecshift]{vecshift()}}
-for the same input.
+A faster implementation of [vecshift()]. It applies the same event-based
+logic and returns the same result (values, column types, column order and
+row order), but it runs the computation on integer vectors and builds the
+output table only once. [vecshift()] remains the reference implementation.
 }
 \details{
-The function implements precise date logic for temporal processing:
-\itemize{
-  \item Employment contracts are inclusive of both start and end dates
-  \item A person works ON both inizio and fine dates
-  \item End events are created at fine date
-  \item Unemployment periods are identified (arco=0) and adjusted: inizio+1 and fine-1
-  \item This ensures correct temporal boundaries for all segments
+The date logic is the one documented in [vecshift()]: contracts include both
+their start and end dates, each contract generates a start event (+1) and an
+end event (-1), the running sum of the events gives the number of active
+contracts (`arco`), and unemployment segments (`arco == 0`) are shifted to
+`inizio + 1` and `fine - 1`.
+
+The implementation differs from [vecshift()] in how these steps are carried
+out:
+\enumerate{
+  \item The person identifier is mapped to an integer key in one pass with
+    `chmatch(cf, cf)` (the row of the first occurrence of each person, which
+    sorts persons by first appearance as in [vecshift()]). Whole-valued
+    dates are converted to integers.
+  \item The `2n` events (all starts followed by all ends) are not stacked
+    in a table with their attributes. A single permutation is computed with
+    a stable radix ordering on the two integer keys (person, date).
+    Stability keeps start events before end events on equal dates, as in
+    [vecshift()]. The ordering uses data.table when at least four threads
+    are available and the base radix sort otherwise; both return the same
+    permutation.
+  \item `arco`, `over_id` (a global counter of employment spells), the
+    unemployment adjustment and the segment duration are computed as
+    integer vector operations along that permutation. The segments that
+    would cross from one person to the next are located from the number of
+    contracts of each person, without comparing person identifiers.
+  \item The segments to keep (positive duration, not crossing persons) are
+    identified as one index vector and the output table is built once.
+    `id` and `prior` are read from the input through that index, and `cf`
+    is expanded by run length, so the character column is never sorted or
+    gathered row by row.
 }
 
-The algorithm is identical to \code{\link[=vecshift]{vecshift()}} but splits the input per-person
-before event creation, which avoids cross-person boundary artefacts entirely.
+Inputs outside the scope of the vector implementation are passed to
+[vecshift()] unchanged, so the result is the same but no speed-up is
+obtained. This applies to: missing values in the date columns; dates with
+fractional values or outside the integer range; date columns of a class
+other than `Date` or plain numeric (for example `IDate`), or of two
+different types; and `id`, `cf` or `prior` columns of a type other than
+the usual ones (for example a factor `id`).
 }
 \note{
-This function is a performance optimisation of \code{\link[=vecshift]{vecshift()}}.  Both functions
-produce identical output for the same input.  Use \code{\link[=vecshift]{vecshift()}} when you need
-the canonical reference implementation; use \code{vecshift_fast()} when processing
-large datasets and performance is critical.
+Use [vecshift()] as the reference implementation and [vecshift_fast()] when
+processing time matters. The two results differ only in the `generated_at`
+element of the `vecshift_metadata` attribute.
 }
 \examples{
-\dontrun{
 library(data.table)
 dt <- data.table(
   id = 1:3,
@@ -85,11 +111,16 @@ dt <- data.table(
   prior = c(1, 0, 1)
 )
 
-# Fast variant (identical output to vecshift)
 result <- vecshift_fast(dt)
 print(result)
-}
+
+# Same segments as the reference implementation
+all.equal(
+  as.data.frame(result),
+  as.data.frame(vecshift(dt)),
+  check.attributes = FALSE
+)
 }
 \seealso{
-\code{\link[=vecshift]{vecshift()}} for the canonical reference implementation
+[vecshift()], [classify_employment_status()]
 }
