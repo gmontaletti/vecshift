@@ -41,6 +41,7 @@ globalVariables(c(
   "cf_int",
   "over_id",
   "first_in_over",
+  "shift_lag",
 
   # Merge functions variables
   "status_change",

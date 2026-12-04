@@ -35,6 +35,7 @@ reference:
       Main function for event-based temporal transformation of employment data
     contents:
       - vecshift
+      - vecshift_fast
       - is_vecshift_result
       - validate_vecshift_input
 

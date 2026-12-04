@@ -1,3 +1,13 @@
+# vecshift 2.1.0
+
+## New features
+
+* `vecshift_fast()` — a faster alternative to `vecshift()` that processes
+  events per-person instead of globally.  By eliminating cross-person boundary
+  events it avoids creating and discarding roughly half of the intermediate
+  rows, removes the global sort, and simplifies the `over_id` computation.
+  The output is identical to `vecshift()` for the same input.
+
 # vecshift 2.0.0
 
 ## Breaking changes
